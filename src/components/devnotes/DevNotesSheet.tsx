@@ -13,6 +13,7 @@ export function DevNotesSheet({ open, onClose }: Props) {
   const saveNote = useSaveDevNote()
   const deleteNote = useDeleteDevNote()
   const [text, setText] = useState('')
+  const [copied, setCopied] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -44,7 +45,24 @@ export function DevNotesSheet({ open, onClose }: Props) {
 
           <div className="flex-shrink-0 flex items-center justify-between px-4 py-3 border-b border-gray-100">
             <h3 className="text-base font-bold text-gray-900">Dev Notes</h3>
-            <button onClick={onClose} className="text-gray-400 p-1 text-lg leading-none">✕</button>
+            <div className="flex items-center gap-2">
+              {notes.length > 0 && (
+                <button
+                  onClick={() => {
+                    const all = notes
+                      .map((n) => `[${format(parseISO(n.createdAt), 'MMM d, yyyy · h:mm a')}]\n${n.text}`)
+                      .join('\n\n')
+                    navigator.clipboard.writeText(all)
+                    setCopied(true)
+                    setTimeout(() => setCopied(false), 2000)
+                  }}
+                  className="text-xs text-indigo-600 font-medium px-2 py-1 bg-indigo-50 rounded-lg"
+                >
+                  {copied ? 'Copied!' : 'Copy all'}
+                </button>
+              )}
+              <button onClick={onClose} className="text-gray-400 p-1 text-lg leading-none">✕</button>
+            </div>
           </div>
 
           {/* Input */}

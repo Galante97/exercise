@@ -13,14 +13,12 @@ const categoryColors = {
 interface Props {
   exercise: Exercise
   progressionStatus?: ProgressionStatus
-  chain?: Exercise[]
   onClick: () => void
-  onChainExerciseClick?: (ex: Exercise) => void
 }
 
-export function ExerciseCard({ exercise, progressionStatus, chain, onClick, onChainExerciseClick }: Props) {
+export function ExerciseCard({ exercise, progressionStatus, onClick }: Props) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+    <div className={['bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden', !exercise.isActive ? 'opacity-60' : ''].join(' ')}>
       <button
         onClick={onClick}
         className="w-full text-left p-4 active:bg-gray-50 transition-colors"
@@ -53,29 +51,6 @@ export function ExerciseCard({ exercise, progressionStatus, chain, onClick, onCh
           </div>
         </div>
       </button>
-
-      {chain && chain.length > 1 && (
-        <div className="border-t border-gray-100 px-4 py-2.5 bg-gray-50 flex items-center gap-1.5 overflow-x-auto">
-          {chain.map((step, i) => (
-            <div key={step.id} className="flex items-center gap-1.5 flex-shrink-0">
-              {i > 0 && <span className="text-gray-300 text-xs">→</span>}
-              <button
-                onClick={() => onChainExerciseClick?.(step)}
-                className={[
-                  'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
-                  step.id === exercise.id
-                    ? 'bg-indigo-600 text-white'
-                    : step.isActive
-                    ? 'bg-green-100 text-green-700'
-                    : 'bg-white text-gray-500 border border-gray-200',
-                ].join(' ')}
-              >
-                {step.name}
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

@@ -11,6 +11,13 @@ export type MovementGoal =
   | 'anti_rotation'
   | 'pelvic_control'
   | 'foot_arch_control'
+  | 'thoracic_mobility'
+  | 'hip_flexor_length'
+  | 'adductor_control'
+  | 'spinal_decompression'
+  | 'shoulder_mobility'
+  | 'posterior_chain'
+  | 'neck_stability'
 
 export type ResistanceType =
   | 'bodyweight'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import type { ExerciseLog, LogDraft } from '../db/schema'
 import { useProgramDay } from '../hooks/useProgramDays'
 import { useExercises } from '../hooks/useExercises'
@@ -13,8 +13,10 @@ import { buildChains } from '../lib/chains'
 export function WorkoutPage() {
   const { dayId } = useParams<{ dayId: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
+  const adhocIds: string[] | undefined = (location.state as { exerciseIds?: string[] } | null)?.exerciseIds
 
-  const { data: day } = useProgramDay(dayId)
+  const { data: day } = useProgramDay(adhocIds ? undefined : dayId)
   const { data: allExercises = [] } = useExercises()
   const { data: todayLogs = [] } = useLogsForDate(todayISO())
   const saveLog = useSaveLog()
@@ -24,9 +26,13 @@ export function WorkoutPage() {
   const exerciseMap = new Map(allExercises.map((e) => [e.id, e]))
   const logMap = new Map(todayLogs.map((l) => [l.exerciseId, l]))
   const chainMap = buildChains(allExercises)
-  const assignedExercises = (day?.assignedExercises ?? [])
-    .map((id) => exerciseMap.get(id))
-    .filter(Boolean) as typeof allExercises
+
+  const assignedExercises = adhocIds
+    ? adhocIds.map((id) => exerciseMap.get(id)).filter(Boolean) as typeof allExercises
+    : (day?.assignedExercises ?? []).map((id) => exerciseMap.get(id)).filter(Boolean) as typeof allExercises
+
+  const pageTitle = adhocIds ? 'Quick Session' : (day?.name ?? '')
+  const pageNotes = adhocIds ? undefined : day?.notes
 
   const activeExercise = activeExerciseId ? exerciseMap.get(activeExerciseId) ?? null : null
 
@@ -53,7 +59,6 @@ export function WorkoutPage() {
     }
     await saveLog.mutateAsync(log)
 
-    // Auto-advance to next incomplete exercise
     const idx = assignedExercises.findIndex((e) => e.id === draft.exerciseId)
     const nextIncomplete = assignedExercises.find((e, i) => i > idx && !logMap.has(e.id))
     if (nextIncomplete) {
@@ -63,7 +68,8 @@ export function WorkoutPage() {
     }
   }
 
-  if (!day) {
+  const isLoading = !adhocIds && !day
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center h-48">
         <p className="text-gray-400">Loading…</p>
@@ -74,7 +80,7 @@ export function WorkoutPage() {
   return (
     <div>
       <PageHeader
-        title={day.name}
+        title={pageTitle}
         subtitle={`${doneCount}/${total} completed`}
         right={
           <button onClick={() => navigate('/workout')} className="text-gray-400 text-sm font-medium">
@@ -83,8 +89,8 @@ export function WorkoutPage() {
         }
       />
 
-      {day.notes && (
-        <p className="px-4 text-sm text-gray-500 mb-4 italic">{day.notes}</p>
+      {pageNotes && (
+        <p className="px-4 text-sm text-gray-500 mb-4 italic">{pageNotes}</p>
       )}
 
       <div className="px-4 space-y-3 pb-4">
@@ -100,7 +106,7 @@ export function WorkoutPage() {
 
         {doneCount === total && total > 0 && (
           <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
-            <p className="text-green-700 font-semibold">All exercises logged! 🎉</p>
+            <p className="text-green-700 font-semibold">All exercises logged!</p>
             <p className="text-xs text-green-600 mt-1">Great session.</p>
           </div>
         )}

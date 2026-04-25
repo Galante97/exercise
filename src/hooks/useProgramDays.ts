@@ -24,3 +24,11 @@ export function useSaveProgramDay() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['programDays'] }),
   })
 }
+
+export function useDeleteProgramDay() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => db.programDays.delete(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['programDays'] }),
+  })
+}
